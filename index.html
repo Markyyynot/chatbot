@@ -1,0 +1,271 @@
+<?php session_start(); ?>
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#072E33">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").then(() => {
+        console.log("Service Worker Registered!");
+      });
+    }
+  </script>
+  <title>Guidance Office Chatbot</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    * {
+        font-family: "Poppins", sans-serif;
+    }
+    body { 
+        background: #325e6c; /* Sea Mist */
+        color: #072E33; 
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        background: #072E33;
+        color: #fff;
+        padding: 15px;
+        text-align: center;
+        font-size: 20px;
+        font-weight: bold;
+    }
+    .chat-container {
+        max-width: 600px;
+        margin: 20px auto;
+        background: #D8E3E7; /* Salted Sky */
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        display: flex;
+        flex-direction: column;
+        height: 90vh;
+        overflow: hidden;
+    }
+    .chat-header {
+        background: #072E33;
+        color: #ffffff;
+        text-align: center;
+        padding: 15px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    .chat-box {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+    }
+    .message { 
+        display: flex; 
+        align-items: flex-end; 
+        margin: 10px 0; 
+        max-width: 80%; 
+        animation: fadeIn 0.3s ease-in-out; 
+    }
+    .message .text { 
+        padding: 12px; 
+        border-radius: 12px; 
+        font-size: 15px; 
+        line-height: 1.4;
+    }
+    .bot { flex-direction: row; }
+    .bot .avatar { margin-right: 8px; color: #072E33; font-size: 22px; }
+    .bot .text { background: #106c79; color: white; }
+    .user { flex-direction: row-reverse; margin-left: auto; }
+    .user .avatar { margin-left: 8px; color: #000000; font-size: 22px; }
+    .user .text { background: #072E33; color: white; }
+    form { 
+        display: flex; 
+        border-top: 2px solid #072E33; 
+        background: #C5D8D1;
+    }
+    input[type="text"] { 
+        flex: 1; 
+        padding: 12px; 
+        border: none; 
+        font-size: 16px; 
+        background: #ffffff; 
+        color: #072E33;
+    }
+    input[type="submit"] { 
+        padding: 12px 20px; 
+        border: none; 
+        background: #072E33; 
+        color: white; 
+        font-size: 16px; 
+        cursor: pointer; 
+        font-weight: bold;
+    }
+    input[type="submit"]:hover { background: #496A74; }
+
+    /* Suggestion buttons */
+    .suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px;
+        background: #EAF4F4;
+        border-top: 1px solid #ccc;
+    }
+    .suggestions button {
+        background: #fff;
+        border: 1px solid #072E33;
+        color: #072E33;
+        border-radius: 15px;
+        padding: 6px 12px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .suggestions button:hover { background: #072E33; color: #fff; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+        .chat-container { height: 100vh; border-radius: 0; }
+        .chat-box { padding: 15px; }
+        input[type="text"] { font-size: 14px; }
+        input[type="submit"] { font-size: 14px; padding: 10px; }
+    }
+
+    /* Suggestions */
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px;
+    background: #f5fafa;
+    border-top: 2px solid #C5D8D1;
+}
+.suggestion-title {
+    width: 100%;
+    font-size: 14px;
+    font-weight: bold;
+    color: #072E33;
+    margin-bottom: 8px;
+    text-align: left;
+}
+.suggestions button {
+    background: linear-gradient(135deg, #106c79, #325e6c);
+    border: none;
+    color: #fff;
+    border-radius: 25px;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.suggestions button:hover {
+    background: linear-gradient(135deg, #072E33, #106c79);
+    transform: translateY(-2px);
+}
+.suggestion-title i {
+    color: #106c79;   /* Deep teal accent */
+    margin-right: 6px;
+}
+
+
+</style>
+</head>
+<body>
+<header>
+  <img src="sjc.png" alt="School Logo" style="height:40px; vertical-align:middle; margin-right:10px;">
+  SJCSHS-GUIDANCE OFFICE
+</header>
+
+  <div class="chat-container">
+    <!-- Header -->
+    <div class="chat-header">
+      <i class="fa-solid fa-hand-point-up"></i> AbuczzieBot  
+      <span style="display:block; font-size:13px; font-weight:normal; opacity:0.8;">Your Guidance Office Assistant</span>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-box" id="chat-box">
+      <div class='message bot'>
+        <div class='avatar'><i class='fa-solid fa-robot'></i></div>
+        <div class='text'>Hello! I'm AbuczzieBot. How can I help you today?</div>
+      </div>
+    </div>
+
+    <!-- Suggestion Questions -->
+<!-- Suggestions with design -->
+<div class="suggestions" id="suggestions">
+<p class="suggestion-title">
+  <i class="fa-solid fa-lightbulb"></i> Quick Questions
+</p>
+
+  <button><i class="fa-solid fa-user-graduate"></i> How can I talk to a guidance counselor?</button>
+  <button><i class="fa-regular fa-clock"></i> What are the office hours?</button>
+  <button><i class="fa-solid fa-heart"></i> I feel stressed, what should I do?</button>
+  <button><i class="fa-solid fa-file-lines"></i> How do I request a certificate?</button>
+  <button><i class="fa-solid fa-location-dot"></i> Where is the Guidance Office located?</button>
+</div>
+
+
+    <!-- Input -->
+    <form id="chat-form">
+      <input type="text" id="user_input" placeholder="Type your message..." required />
+      <input type="submit" value="Send">
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("chat-form");
+    const chatBox = document.getElementById("chat-box");
+    const suggestions = document.querySelectorAll(".suggestions button");
+
+    // Handle suggestion click
+    suggestions.forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("user_input").value = btn.innerText;
+        form.dispatchEvent(new Event("submit"));
+      });
+    });
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      let userInput = document.getElementById("user_input").value;
+
+      // Show user message instantly
+      chatBox.innerHTML += `
+        <div class='message user'>
+          <div class='text'>${userInput}</div>
+          <div class='avatar'><i class='fa-solid fa-user'></i></div>
+        </div>
+      `;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Send to chatbot.php
+      fetch("chatbot.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "user_input=" + encodeURIComponent(userInput)
+      })
+      .then(res => res.text())
+      .then(data => {
+        chatBox.innerHTML += `
+          <div class='message bot'>
+            <div class='avatar'><i class='fa-solid fa-robot'></i></div>
+            <div class='text'>${data}</div>
+          </div>
+        `;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
+
+      document.getElementById("user_input").value = "";
+    });
+  </script>
+</body>
+</html>
